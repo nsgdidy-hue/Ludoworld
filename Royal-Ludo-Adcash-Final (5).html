@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Royal Ludo - Mobile Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Google AdSense / H5 Games Ads SDK (Publisher ID: pub-4104237417681828) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4104237417681828" crossorigin="anonymous"></script>
+  <script>
+    window.adsbygoogle = window.adsbygoogle || [];
+    const adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+    adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background: #04133d;
+      color: #ffffff;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Royal Starry Blue Background matching screenshots */
+    .royal-bg {
+      background: radial-gradient(circle at 50% 25%, #0e46b5 0%, #07297a 55%, #031547 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Faint background dice pattern */
+    .royal-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(rgba(255,255,255,0.06) 2px, transparent 2px),
+        radial-gradient(rgba(120,180,255,0.08) 1.5px, transparent 1.5px);
+      background-size: 90px 90px, 130px 130px;
+      background-position: 0 0, 45px 45px;
+      pointer-events: none;
+    }
+
+    /* Glossy 3D Buttons */
+    .btn-orange-gloss {
+      background: linear-gradient(180deg, #ffcf40 0%, #ff9900 52%, #e66b00 100%);
+      border: 2.5px solid #ffe47a;
+      box-shadow: 0 5px 0 #9e3f00, 0 8px 16px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.7);
+      text-shadow: 0 2px 2px rgba(130, 45, 0, 0.7);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-orange-gloss:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9e3f00, 0 4px 8px rgba(0,0,0,0.45);
+    }
+
+    .btn-green-gloss {
+      background: linear-gradient(180deg, #8ce62e 0%, #4cb814 52%, #2d8706 100%);
+      border: 2.5px solid #baff66;
+      box-shadow: 0 5px 0 #1b5402, 0 8px 16px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.65);
+      text-shadow: 0 2px 2px rgba(20, 70, 0, 0.75);
+      transition: transform 0.1s ease;
+    }
+    .btn-green-gloss:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1b5402, 0 4px 8px rgba(0,0,0,0.45);
+    }
+
+    .btn-circle-orange {
+      background: radial-gradient(circle at 35% 30%, #ffd859 0%, #ff9900 60%, #d95b00 100%);
+      border: 2.5px solid #ffe885;
+      box-shadow: 0 4px 0 #8f3500, 0 6px 12px rgba(0,0,0,0.4);
+      transition: transform 0.1s ease;
+    }
+    .btn-circle-orange:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #8f3500;
+    }
+
+    /* Setup Cards & Panels */
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(24, 92, 204, 0.65) 0%, rgba(12, 54, 145, 0.75) 100%);
+      border: 1.5px solid rgba(92, 165, 255, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 12, 48, 0.45), inset 0 1px 1px rgba(255,255,255,0.25);
+      border-radius: 18px;
+    }
+
+    .option-card {
+      background: linear-gradient(180deg, #1b66d4 0%, #1147a3 100%);
+      border: 2px solid #3c8aff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      transition: all 0.18s ease;
+    }
+
+    .option-card.selected {
+      background: linear-gradient(180deg, #ffd13b 0%, #e89b0c 100%);
+      border: 2px solid #fff099;
+      box-shadow: 0 4px 14px rgba(255, 185, 0, 0.45), inset 0 1px 2px rgba(255,255,255,0.8);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(130, 65, 0, 0.65);
+    }
+
+    /* Mode Card Container */
+    .mode-card {
+      background: linear-gradient(180deg, #2794ff 0%, #0d52bd 100%);
+      border: 2.5px solid #6ec2ff;
+      border-radius: 20px;
+      box-shadow: 0 10px 24px rgba(0, 10, 45, 0.55), inset 0 2px 6px rgba(255,255,255,0.4);
+      transition: transform 0.15s ease;
+    }
+    .mode-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Dice 3D Styling */
+    .dice-box {
+      background: linear-gradient(145deg, #ffffff 0%, #e4ebf7 100%);
+      border: 2.5px solid #b5c8eb;
+      border-radius: 14px;
+      box-shadow: 0 5px 0 #8fa6d1, 0 8px 15px rgba(0,0,0,0.45), inset 0 2px 4px #ffffff;
+      transition: transform 0.15s ease;
+    }
+    .dice-box.active-turn {
+      border-color: #ffe047;
+      box-shadow: 0 0 18px #ffd000, 0 5px 0 #b88600;
+      animation: pulseDice 1.2s infinite ease-in-out;
+    }
+    @keyframes pulseDice {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .dice-rolling {
+      animation: spinDice 0.35s linear infinite;
+    }
+    @keyframes spinDice {
+      0% { transform: rotate(0deg) scale(1.08); }
+      25% { transform: rotate(15deg) scale(1.12); }
+      50% { transform: rotate(-15deg) scale(1.08); }
+      75% { transform: rotate(10deg) scale(1.12); }
+      100% { transform: rotate(0deg) scale(1.08); }
+    }
+
+    /* Board Container Glow */
+    .board-frame {
+      border: 3px solid #45a2ff;
+      border-radius: 16px;
+      box-shadow: 0 0 22px rgba(56, 165, 255, 0.65), 0 12px 28px rgba(0, 8, 36, 0.7);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    /* Token bounce animation */
+    @keyframes tokenHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.08); }
+    }
+    .token-playable {
+      animation: tokenHop 0.75s infinite ease-in-out;
+      cursor: pointer;
+    }
+
+    /* Hand pointer bounce */
+    @keyframes handTap {
+      0%, 100% { transform: translate(0, 0) rotate(-10deg); }
+      50% { transform: translate(-4px, -7px) rotate(-15deg); }
+    }
+    .hand-pointer {
+      animation: handTap 0.85s infinite ease-in-out;
+    }
+
+    /* Spin Wheel & Combo Animations */
+    @keyframes spinWheelGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px #fde047); }
+      50% { filter: drop-shadow(0 0 14px #f59e0b); }
+    }
+    .lucky-spin-badge {
+      animation: spinWheelGlow 1.6s infinite ease-in-out;
+    }
+
+    @keyframes comboPop {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .combo-banner {
+      animation: comboPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Custom Scrollbar hide */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile App Viewport Container -->
+  <div id="app" class="royal-bg w-full max-w-[440px] min-h-[100dvh] flex flex-col justify-between relative shadow-2xl overflow-hidden">
+
+    <!-- ==================== SCREEN 1: HOME LOBBY ==================== -->
+    <div id="screen-home" class="flex-1 flex flex-col justify-between p-4 z-10">
+      <!-- Top Profile & Gems Header -->
+      <div>
+        <div class="flex items-center justify-between pt-1">
+          <!-- Profile -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-12 h-12 rounded-xl border-2 border-[#59b2ff] bg-gradient-to-b from-[#2b6cb0] to-[#1a365d] overflow-hidden shadow-md flex items-center justify-center">
+              <!-- Stylized Female Avatar SVG -->
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <defs>
+                  <linearGradient id="bgAv1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6"/>
+                    <stop offset="100%" stop-color="#1e3a8a"/>
+                  </linearGradient>
+                </defs>
+                <rect width="100" height="100" fill="url(#bgAv1)"/>
+                <path d="M22,95 C22,68 78,68 78,95 Z" fill="#1e293b"/>
+                <path d="M35,72 L50,92 L65,72 Z" fill="#f97316"/>
+                <circle cx="50" cy="46" r="21" fill="#e09f7d"/>
+                <path d="M26,48 C22,22 78,22 74,48 C76,34 66,24 50,24 C34,24 24,34 26,48 Z" fill="#271710"/>
+                <path d="M25,45 Q20,68 30,82 M75,45 Q80,68 70,82" stroke="#271710" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <circle cx="42" cy="46" r="2.8" fill="#1f1209"/>
+                <circle cx="58" cy="46" r="2.8" fill="#1f1209"/>
+                <path d="M44,57 Q50,62 56,57" stroke="#9c4221" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-extrabold text-base tracking-wide text-white drop-shadow">Guest User</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <div class="relative flex items-center">
+                  <span class="text-yellow-400 text-lg leading-none drop-shadow">★</span>
+                  <span class="text-[9px] font-black text-[#4a2500] absolute inset-0 flex items-center justify-center pt-0.5">29</span>
+                </div>
+                <div class="w-24 h-2.5 bg-[#04143b] rounded-full border border-[#2c66c7] overflow-hidden p-0.5">
+                  <div class="w-1/3 h-full bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gems Counter -->
+          <div class="flex items-center bg-[#041236]/85 border border-[#2b62bd] rounded-full pl-2.5 pr-1 py-1 gap-2.5 shadow-inner">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow">
+              <polygon points="12,2 21,8 18,20 6,20 3,8" fill="#34d399" stroke="#a7f3d0" stroke-width="1.5"/>
+              <polygon points="12,2 17,8 12,13 7,8" fill="#6ee7b7"/>
+            </svg>
+            <span id="gem-count" class="font-extrabold text-sm text-white">120</span>
+            <button onclick="addFreeGems()" class="w-6 h-6 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 text-[#5c2c00] font-black text-base flex items-center justify-center shadow active:scale-90">+</button>
+          </div>
+        </div>
+
+        <!-- 4 Top Feature Icons -->
+        <div class="grid grid-cols-4 gap-2 mt-5 text-center">
+          <button onclick="showToast('Leaderboard: Rank #142 in Global League!')" class="flex flex-col items-center group active:scale-95 transition">
+            <div class="w-14 h-12 flex items-center justify-center">
+              <svg viewBox="0 0 64 56" class="w-13 h-12 drop-shadow-md">
+                <rect x="6" y="28" width="16" height="22" rx="2" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+                <rect x="22" y="20" width="20" height="30" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
+                <rect x="42" y="32" width="16" height="18" rx="2" fill="#d97706" stroke="#fcd34d" stroke-width="1.5"/>
+                <path d="M25,6 H39 L37,15 C36,18 28,18 27,15 Z" fill="#fbbf24" stroke="#fff" stroke-width="1.2"/>
+                <rect x="29" y="17" width="6" height="3" fill="#f59e0b"/>
+                <text x="32" y="39" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">1</text>
+              </svg>
+            </div>
+            <span class="text-[10px] font-extrabold tracking-wide text-blue-100 mt-1">LEADERBOARD</span>
+          </button>
+
+          <button onclick="showToast('Shop: Dice skins & Royal themes unlocked!')" class="flex flex-col items-center active:scale-95 transition">
+            <div class="w-14 h-12 flex items-center justify-center">
+              <svg viewBox="0 0 64 56" class="w-13 h-12 drop-shadow-md">
+                <path d="M12,16 H52 L46,38 H18 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+                <rect x="20" y="10" width="13" height="13" rx="3" fill="#fff" transform="rotate(-12 20 10)"/>
+                <circle cx="24" cy="14" r="1.5" fill="#1e293b"/>
+                <circle cx="28" cy="18" r="1.5" fill="#1e293b"/>
+                <circle cx="40" cy="14" r="5" fill="#ef4444"/>
+                <path d="M35,24 C35,17 45,17 45,24 Z" fill="#ef4444"/>
+                <circle cx="22" cy="44" r="4" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+                <circle cx="42" cy="44" r="4" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <span class="text-[10px] font-extrabold tracking-wide text-blue-100 mt-1">SHOP</span>
+          </button>
+
+          <button onclick="showToast('Badges: 6/12 Royal Achievements Earned!')" class="flex flex-col items-center active:scale-95 transition">
+            <div class="w-14 h-12 flex items-center justify-center">
+              <svg viewBox="0 0 64 56" class="w-13 h-12 drop-shadow-md">
+                <path d="M18,36 L12,50 L24,45 L32,52 L40,45 L52,50 L46,36 Z" fill="#dc2626"/>
+                <path d="M32,6 L48,13 V27 C48,37 32,45 32,45 C32,45 16,37 16,27 V13 Z" fill="#ef4444" stroke="#fbbf24" stroke-width="3"/>
+                <polygon points="32,14 35,22 43,22 37,27 39,35 32,30 25,35 27,27 21,22 29,22" fill="#fde047"/>
+              </svg>
+            </div>
+            <span class="text-[10px] font-extrabold tracking-wide text-blue-100 mt-1">BADGES</span>
+          </button>
+
+          <button onclick="showToast('Ad-Free Mode is already active!')" class="flex flex-col items-center active:scale-95 transition">
+            <div class="w-14 h-12 flex items-center justify-center">
+              <svg viewBox="0 0 64 56" class="w-13 h-12 drop-shadow-md">
+                <path d="M24,6 L32,14 L40,6" stroke="#93c5fd" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <rect x="14" y="14" width="36" height="28" rx="6" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+                <rect x="19" y="19" width="22" height="18" rx="3" fill="#e0f2fe"/>
+                <circle cx="30" cy="28" r="6.5" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                <line x1="25.5" y1="23.5" x2="34.5" y2="32.5" stroke="#ef4444" stroke-width="2.5"/>
+                <circle cx="45" cy="23" r="1.8" fill="#facc15"/>
+                <circle cx="45" cy="30" r="1.8" fill="#facc15"/>
+              </svg>
+            </div>
+            <span class="text-[10px] font-extrabold tracking-wide text-blue-100 mt-1">REMOVE ADS</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Main Mode Cards (Computer & Local + Snake & Ladder) -->
+      <div class="my-auto py-3">
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- Computer Card -->
+          <div onclick="openSetup('computer')" class="mode-card p-2.5 flex flex-col items-center cursor-pointer">
+            <div class="w-full aspect-square rounded-xl bg-gradient-to-b from-[#38bdf8] to-[#0284c7] flex items-center justify-center overflow-hidden relative mb-2.5 shadow-inner">
+              <!-- Cute 3D-style Robot SVG -->
+              <svg viewBox="0 0 140 140" class="w-32 h-32 drop-shadow-lg">
+                <!-- Robot Ears -->
+                <rect x="26" y="42" width="12" height="24" rx="6" fill="#1d4ed8"/>
+                <rect x="102" y="42" width="12" height="24" rx="6" fill="#1d4ed8"/>
+                <!-- Robot Head -->
+                <rect x="34" y="24" width="72" height="54" rx="24" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Visor Screen -->
+                <rect x="42" y="34" width="56" height="34" rx="14" fill="#0f172a"/>
+                <!-- Glowing Eyes & Smile -->
+                <circle cx="57" cy="49" r="5.5" fill="#38bdf8"/>
+                <circle cx="83" cy="49" r="5.5" fill="#38bdf8"/>
+                <path d="M64,57 Q70,63 76,57" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <!-- Body -->
+                <rect x="44" y="80" width="52" height="36" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+                <circle cx="70" cy="97" r="9" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+                <!-- Waving Arm -->
+                <path d="M96,88 Q114,76 118,62" stroke="#f8fafc" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <circle cx="119" cy="59" r="7" fill="#e2e8f0"/>
+                <!-- Left Arm -->
+                <path d="M44,88 Q28,96 28,108" stroke="#f8fafc" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <!-- Feet -->
+                <rect x="46" y="114" width="18" height="10" rx="5" fill="#1e40af"/>
+                <rect x="76" y="114" width="18" height="10" rx="5" fill="#1e40af"/>
+              </svg>
+            </div>
+            <button class="btn-green-gloss w-full py-2.5 rounded-xl font-extrabold text-lg tracking-wide text-white">
+              Computer
+            </button>
+          </div>
+
+          <!-- Local Multiplayer Card -->
+          <div onclick="openSetup('local')" class="mode-card p-2.5 flex flex-col items-center cursor-pointer">
+            <div class="w-full aspect-square rounded-xl bg-gradient-to-b from-[#38bdf8] to-[#0284c7] flex items-center justify-center overflow-hidden relative mb-2.5 shadow-inner">
+              <!-- Kids Playing Ludo SVG Illustration -->
+              <svg viewBox="0 0 140 140" class="w-32 h-32 drop-shadow-lg">
+                <!-- Left Girl -->
+                <circle cx="44" cy="46" r="18" fill="#f1b492"/>
+                <path d="M26,44 C26,24 62,24 62,44 C56,34 32,34 26,44 Z" fill="#6b3410"/>
+                <circle cx="24" cy="36" r="8" fill="#6b3410"/>
+                <circle cx="39" cy="46" r="2.2" fill="#1e293b"/>
+                <circle cx="49" cy="46" r="2.2" fill="#1e293b"/>
+                <path d="M40,53 Q44,57 48,53" stroke="#9a3412" stroke-width="2" fill="none"/>
+                <path d="M26,84 C26,65 62,65 62,84 Z" fill="#ec4899"/>
+                <!-- Right Boy with Cap -->
+                <circle cx="96" cy="48" r="18" fill="#f1b492"/>
+                <path d="M78,42 C78,24 114,24 114,42 Z" fill="#ef4444"/>
+                <rect x="72" y="38" width="24" height="5" rx="2.5" fill="#dc2626"/>
+                <circle cx="91" cy="48" r="2.2" fill="#1e293b"/>
+                <circle cx="101" cy="48" r="2.2" fill="#1e293b"/>
+                <path d="M92,55 Q96,59 100,55" stroke="#9a3412" stroke-width="2" fill="none"/>
+                <path d="M78,84 C78,65 114,65 114,84 Z" fill="#2563eb"/>
+                <!-- Table & Ludo Board -->
+                <rect x="12" y="82" width="116" height="44" rx="6" fill="#92400e" stroke="#b45309" stroke-width="2"/>
+                <polygon points="32,84 108,84 118,112 22,112" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <polygon points="34,86 64,86 61,96 29,96" fill="#ef4444"/>
+                <polygon points="76,86 106,86 111,96 79,96" fill="#22c55e"/>
+                <polygon points="27,100 59,100 56,110 24,110" fill="#3b82f6"/>
+                <polygon points="81,100 113,100 116,110 84,110" fill="#eab308"/>
+                <!-- Mini Dice -->
+                <rect x="104" y="102" width="16" height="16" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+                <circle cx="109" cy="107" r="1.4" fill="#0f172a"/>
+                <circle cx="115" cy="113" r="1.4" fill="#0f172a"/>
+              </svg>
+            </div>
+            <button class="btn-orange-gloss w-full py-2.5 rounded-xl font-extrabold text-lg tracking-wide text-white">
+              Local
+            </button>
+          </div>
+        </div>
+
+        <!-- Snake & Ladder Bonus Banner -->
+        <div onclick="openSnakeLadderModal()" class="mt-4 rounded-2xl bg-gradient-to-b from-[#69d624] via-[#3ea611] to-[#237505] border-2 border-[#a8ff66] p-3 flex items-center justify-between shadow-lg cursor-pointer active:scale-[0.98] transition relative">
+          <div class="flex items-center gap-3">
+            <!-- Snake & Ladder Icon -->
+            <svg viewBox="0 0 64 56" class="w-14 h-12 shrink-0 drop-shadow">
+              <line x1="26" y1="8" x2="18" y2="48" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="38" y1="8" x2="30" y2="48" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="24" y1="16" x2="36" y2="16" stroke="#fde68a" stroke-width="2.5"/>
+              <line x1="22" y1="26" x2="34" y2="26" stroke="#fde68a" stroke-width="2.5"/>
+              <line x1="20" y1="36" x2="32" y2="36" stroke="#fde68a" stroke-width="2.5"/>
+              <path d="M12,44 C6,34 22,30 16,20 C12,13 20,8 25,12" stroke="#a3e635" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <circle cx="25" cy="12" r="4.5" fill="#bef264"/>
+              <rect x="38" y="32" width="16" height="16" rx="3" fill="#fff"/>
+              <circle cx="43" cy="37" r="1.5" fill="#000"/>
+              <circle cx="49" cy="43" r="1.5" fill="#000"/>
+            </svg>
+            <div>
+              <div class="inline-block bg-[#144702]/80 border border-[#8ce62e]/50 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-yellow-300 mb-0.5">
+                ★ Bonus Game ★
+              </div>
+              <div class="font-extrabold text-xl text-white drop-shadow">Snake &amp; Ladder</div>
+            </div>
+          </div>
+          <span class="text-white/80 font-black text-xl pr-1">›</span>
+        </div>
+      </div>
+
+      <!-- Bottom Diwali Promo + 3 Circular Buttons -->
+      <div class="pb-2">
+        <div class="flex items-center justify-between px-1 mb-3">
+          <button onclick="addFreeGems()" class="flex flex-col items-center active:scale-95 transition">
+            <div class="bg-gradient-to-b from-amber-400 to-orange-600 text-[9px] font-black px-2 py-0.5 rounded-full text-white shadow -mb-1.5 z-10 border border-yellow-200">
+              GET FREE
+            </div>
+            <div class="w-12 h-11 rounded-xl bg-amber-950/70 border border-amber-400/60 flex items-center justify-center shadow">
+              <svg viewBox="0 0 40 36" class="w-9 h-8">
+                <path d="M6,20 Q20,34 34,20 Z" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+                <path d="M20,6 Q25,13 20,18 Q15,13 20,6 Z" fill="#fde047"/>
+              </svg>
+            </div>
+            <span class="text-[11px] font-extrabold text-white mt-0.5">DIWALI</span>
+          </button>
+
+          <!-- NEW: Daily Lucky Spin Wheel Button -->
+          <button onclick="openSpinWheelModal()" class="lucky-spin-badge flex flex-col items-center active:scale-95 transition">
+            <div class="bg-gradient-to-r from-pink-500 to-purple-600 text-[9px] font-black px-2 py-0.5 rounded-full text-white shadow -mb-1.5 z-10 border border-pink-200">
+              SPIN &amp; WIN
+            </div>
+            <div class="w-12 h-11 rounded-xl bg-indigo-950/80 border-2 border-yellow-300 flex items-center justify-center shadow text-2xl">
+              🎡
+            </div>
+            <span class="text-[11px] font-extrabold text-yellow-300 mt-0.5">LUCKY SPIN</span>
+          </button>
+
+          <button onclick="addFreeGems()" class="flex flex-col items-center active:scale-95 transition">
+            <div class="w-12 h-11 rounded-xl bg-emerald-950/70 border border-emerald-400/60 flex items-center justify-center shadow relative">
+              <svg viewBox="0 0 40 36" class="w-9 h-8">
+                <rect x="8" y="12" width="24" height="16" rx="3" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+                <polygon points="18,16 25,20 18,24" fill="#fff"/>
+              </svg>
+              <span class="absolute -bottom-1 bg-yellow-400 text-black text-[8px] font-black px-1.5 rounded">FREE</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Bottom 3 Gold Circular Action Buttons -->
+        <div class="flex items-center justify-around px-4">
+          <button onclick="showToast('Rate us 5 Stars! Thank you for playing!')" class="btn-circle-orange w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl">
+            ★
+          </button>
+          <button onclick="shareGameLink()" class="btn-circle-orange w-14 h-14 rounded-full flex items-center justify-center text-white">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current">
+              <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
+            </svg>
+          </button>
+          <button onclick="toggleSoundSetting()" class="btn-circle-orange w-14 h-14 rounded-full flex items-center justify-center text-white">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current">
+              <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: GAME SETUP (COMPUTER & LOCAL) ==================== -->
+    <div id="screen-setup" class="hidden flex-1 flex flex-col justify-between p-4 z-10">
+      <!-- Top Back Button -->
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="btn-circle-orange w-11 h-11 rounded-full flex items-center justify-center text-white font-black text-xl">
+          ←
+        </button>
+        <div id="setup-mode-badge" class="px-4 py-1 rounded-full bg-blue-950/80 border border-blue-400/50 text-xs font-extrabold uppercase tracking-wider text-blue-200">
+          VS COMPUTER
+        </div>
+        <div class="w-11"></div>
+      </div>
+
+      <!-- Setup Panels -->
+      <div class="space-y-3.5 my-auto py-2">
+        <!-- Panel 1: SELECT GAME -->
+        <div class="glass-panel p-4">
+          <div class="flex items-center justify-center gap-2 mb-3">
+            <h2 class="font-extrabold text-base tracking-wide text-white">SELECT GAME</h2>
+            <button onclick="showRuleHelp()" class="w-5 h-5 rounded-full bg-amber-500 text-white font-black text-xs flex items-center justify-center shadow">?</button>
+          </div>
+
+          <!-- Computer Sub-modes: Classic vs Rush -->
+          <div id="setup-computer-modes" class="grid grid-cols-2 gap-3.5 px-2">
+            <button onclick="selectSubMode('classic')" id="card-classic" class="option-card selected rounded-2xl p-3 flex flex-col items-center relative">
+              <span class="check-badge absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div class="w-11 h-11 rounded-full bg-white/25 flex items-center justify-center mb-1.5">
+                <div class="w-7 h-7 rounded-md border-2 border-white flex items-center justify-center text-xs font-black">⚄</div>
+              </div>
+              <div class="font-extrabold text-base">Classic</div>
+              <div class="text-[11px] opacity-90 font-semibold">Standard play</div>
+            </button>
+
+            <button onclick="selectSubMode('rush')" id="card-rush" class="option-card rounded-2xl p-3 flex flex-col items-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center mb-1.5">
+                <span class="text-xl">⚡</span>
+              </div>
+              <div class="font-extrabold text-base">Rush</div>
+              <div class="text-[11px] opacity-80 font-semibold">Fast-paced</div>
+            </button>
+          </div>
+
+          <!-- Local Sub-modes: Individual vs Team Up -->
+          <div id="setup-local-modes" class="hidden grid grid-cols-2 gap-3.5 px-2">
+            <button onclick="selectSubMode('individual')" id="card-individual" class="option-card selected rounded-2xl p-3 flex flex-col items-center relative">
+              <span class="check-badge absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div class="w-11 h-11 rounded-full bg-white/25 flex items-center justify-center mb-1.5 text-lg">
+                👥
+              </div>
+              <div class="font-extrabold text-base">Individual</div>
+              <div class="text-[11px] opacity-90 font-semibold">Free for all</div>
+            </button>
+
+            <button onclick="selectSubMode('teamup')" id="card-teamup" class="option-card rounded-2xl p-3 flex flex-col items-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center mb-1.5 text-lg">
+                🤝
+              </div>
+              <div class="font-extrabold text-base">Team Up</div>
+              <div class="text-[11px] opacity-80 font-semibold">2 vs 2</div>
+            </button>
+          </div>
+
+          <!-- Theme Dropdown Bar -->
+          <div onclick="cycleTheme()" class="mt-3.5 bg-[#061336] border border-[#f5b942] rounded-xl px-4 py-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+            <div class="text-sm font-extrabold">
+              <span class="text-blue-200 mr-2">Theme:</span>
+              <span id="theme-label" class="text-white tracking-wide">CLASSIC</span>
+            </div>
+            <span class="text-white text-xs">▼</span>
+          </div>
+        </div>
+
+        <!-- Panel 2: SELECT PLAYERS (+ Player Names if Local) -->
+        <div class="glass-panel p-4">
+          <h2 class="font-extrabold text-base tracking-wide text-center text-white mb-3">SELECT PLAYERS</h2>
+          <div class="grid grid-cols-3 gap-3 px-1">
+            <button onclick="selectPlayerCount(2)" id="btn-2p" class="option-card rounded-2xl py-3 flex flex-col items-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <span class="text-xl mb-1">👤👤</span>
+              <span class="font-extrabold text-sm">2P</span>
+            </button>
+
+            <button onclick="selectPlayerCount(3)" id="btn-3p" class="option-card rounded-2xl py-3 flex flex-col items-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <span class="text-xl mb-1">👥👤</span>
+              <span class="font-extrabold text-sm">3P</span>
+            </button>
+
+            <button onclick="selectPlayerCount(4)" id="btn-4p" class="option-card selected rounded-2xl py-3 flex flex-col items-center relative">
+              <span class="check-badge absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <span class="text-xl mb-1">👥👥</span>
+              <span class="font-extrabold text-sm">4P</span>
+            </button>
+          </div>
+
+          <!-- Local Player Names & AI Toggle Section -->
+          <div id="local-names-section" class="hidden mt-4 pt-3 border-t border-blue-400/30">
+            <h3 class="text-center font-extrabold text-sm tracking-wide mb-2.5">ADD PLAYER NAME</h3>
+            <div id="player-inputs-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Panel 3: CHOOSE YOUR COLOR -->
+        <div id="computer-color-section" class="glass-panel p-4">
+          <h2 class="font-extrabold text-base tracking-wide text-center text-white mb-3">CHOOSE YOUR COLOR</h2>
+          <div class="grid grid-cols-4 gap-3">
+            <button onclick="selectHumanColor('blue')" id="color-opt-blue" class="option-card selected rounded-2xl py-3 flex items-center justify-center relative">
+              <span class="check-badge absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div id="pin-icon-blue"></div>
+            </button>
+            <button onclick="selectHumanColor('red')" id="color-opt-red" class="option-card rounded-2xl py-3 flex items-center justify-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div id="pin-icon-red"></div>
+            </button>
+            <button onclick="selectHumanColor('green')" id="color-opt-green" class="option-card rounded-2xl py-3 flex items-center justify-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div id="pin-icon-green"></div>
+            </button>
+            <button onclick="selectHumanColor('yellow')" id="color-opt-yellow" class="option-card rounded-2xl py-3 flex items-center justify-center relative">
+              <span class="check-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">✓</span>
+              <div id="pin-icon-yellow"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Glossy PLAY Pill Button -->
+      <div class="pb-3 pt-1 flex justify-center">
+        <button onclick="startMatch()" class="btn-orange-gloss w-4/5 py-3.5 rounded-full font-black text-2xl tracking-wider text-white">
+          PLAY
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 3: GAMEPLAY ARENA ==================== -->
+    <div id="screen-game" class="hidden flex-1 flex flex-col justify-between p-2.5 z-10">
+      <!-- Top Bar: Back Button + Mode Info + Sound Toggle -->
+      <div class="flex items-center justify-between px-1 pt-0.5">
+        <button onclick="confirmExitMatch()" class="btn-circle-orange w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-lg">
+          ←
+        </button>
+
+        <div id="turn-banner" class="px-4 py-1.5 rounded-full bg-[#04143b]/90 border border-[#4ca6ff] text-xs font-extrabold tracking-wide text-white shadow-md flex items-center gap-2">
+          <span id="turn-dot" class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block"></span>
+          <span id="turn-text">Player 1's Turn</span>
+        </div>
+
+        <button onclick="toggleSoundSetting()" id="game-sound-btn" class="w-10 h-10 rounded-full bg-blue-900/80 border border-blue-400/60 flex items-center justify-center text-base shadow">
+          🔊
+        </button>
+      </div>
+
+      <!-- Center Arena: Top Players + Ludo Board + Bottom Players -->
+      <div class="my-auto flex flex-col gap-2">
+        <!-- TOP PLAYERS ROW: Red (Top-Left) & Green (Top-Right) -->
+        <div class="flex items-center justify-between px-1">
+          <!-- RED PLAYER HUD (Top-Left) -->
+          <div id="hud-red" class="flex items-center gap-2 transition-all duration-300">
+            <div id="avatar-box-red" class="w-12 h-12 rounded-xl border-2 border-[#4ea8ff] bg-[#0d3b8e] overflow-hidden relative shadow-md transition-all duration-300"></div>
+            <div id="dice-slot-red" onclick="handleHumanDiceClick('red')" class="dice-box w-12 h-12 flex items-center justify-center cursor-pointer relative">
+              <div id="dice-face-red" class="w-9 h-9"></div>
+            </div>
+            <div class="text-left">
+              <div id="name-red" class="text-[11px] font-extrabold text-red-200 max-w-[68px] truncate">Player 2</div>
+              <div id="sub-red" class="text-[10px] font-bold text-blue-200/80">CPU</div>
+            </div>
+          </div>
+
+          <!-- GREEN PLAYER HUD (Top-Right) -->
+          <div id="hud-green" class="flex items-center gap-2 flex-row-reverse transition-all duration-300">
+            <div id="avatar-box-green" class="w-12 h-12 rounded-xl border-2 border-[#4ea8ff] bg-[#0d3b8e] overflow-hidden relative shadow-md transition-all duration-300"></div>
+            <div id="dice-slot-green" onclick="handleHumanDiceClick('green')" class="dice-box w-12 h-12 flex items-center justify-center cursor-pointer relative">
+              <div id="dice-face-green" class="w-9 h-9"></div>
+            </div>
+            <div class="text-right">
+              <div id="name-green" class="text-[11px] font-extrabold text-emerald-200 max-w-[68px] truncate">Player 3</div>
+              <div id="sub-green" class="text-[10px] font-bold text-blue-200/80">CPU</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 15x15 LUDO BOARD CANVAS -->
+        <div class="board-frame w-full aspect-square relative mx-auto">
+          <canvas id="ludo-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- BOTTOM PLAYERS ROW: Blue (Bottom-Left) & Yellow (Bottom-Right) -->
+        <div class="flex items-start justify-between px-1">
+          <!-- BLUE PLAYER HUD (Bottom-Left) -->
+          <div class="flex flex-col items-start gap-1.5">
+            <div id="hud-blue" class="flex items-center gap-2 transition-all duration-300">
+              <div id="avatar-box-blue" class="w-12 h-12 rounded-xl border-2 border-[#4ea8ff] bg-[#0d3b8e] overflow-hidden relative shadow-md transition-all duration-300"></div>
+              <div id="dice-slot-blue" onclick="handleHumanDiceClick('blue')" class="dice-box w-12 h-12 flex items-center justify-center cursor-pointer relative">
+                <div id="dice-face-blue" class="w-9 h-9"></div>
+                <!-- Animated Hand Pointer for First Roll -->
+                <div id="hand-guide" class="hand-pointer absolute -bottom-6 left-3 pointer-events-none z-20 text-3xl drop-shadow-lg">
+                  👆
+                </div>
+              </div>
+              <!-- Power Reroll Button -->
+              <button onclick="usePowerReroll()" id="power-reroll-btn" title="Power Re-Roll" class="dice-box w-11 h-11 flex items-center justify-center relative active:scale-95">
+                <span class="text-xl text-slate-800 font-black">⚡</span>
+                <span id="reroll-count" class="absolute -bottom-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 border border-white text-[10px] font-black text-white flex items-center justify-center">4</span>
+              </button>
+            </div>
+            <!-- Chat Emote Bubble Button -->
+            <div class="flex items-center gap-2">
+              <button onclick="toggleQuickChat()" class="btn-circle-orange w-9 h-9 rounded-full flex items-center justify-center text-sm shadow">
+                💬
+              </button>
+              <span id="name-blue" class="text-[11px] font-extrabold text-sky-200">You</span>
+            </div>
+          </div>
+
+          <!-- YELLOW PLAYER HUD (Bottom-Right) -->
+          <div class="flex flex-col items-end gap-1.5">
+            <div id="hud-yellow" class="flex items-center gap-2 flex-row-reverse transition-all duration-300">
+              <div id="avatar-box-yellow" class="w-12 h-12 rounded-xl border-2 border-[#4ea8ff] bg-[#0d3b8e] overflow-hidden relative shadow-md transition-all duration-300"></div>
+              <div id="dice-slot-yellow" onclick="handleHumanDiceClick('yellow')" class="dice-box w-12 h-12 flex items-center justify-center cursor-pointer relative">
+                <div id="dice-face-yellow" class="w-9 h-9"></div>
+              </div>
+            </div>
+            <span id="name-yellow" class="text-[11px] font-extrabold text-yellow-200">Player 4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Chat Emote Bar (Toggleable) -->
+      <div id="quick-chat-bar" class="hidden bg-[#061847]/95 border border-blue-400/50 rounded-2xl p-2 flex items-center justify-around gap-1 shadow-xl mb-1 flex-wrap">
+        <button onclick="sendEmote('🔥 അടിപൊളി!')" class="text-[11px] font-extrabold bg-blue-800/80 px-2.5 py-1.5 rounded-xl active:scale-95">🔥 അടിപൊളി!</button>
+        <button onclick="sendEmote('😅 രക്ഷപ്പെട്ടു!')" class="text-[11px] font-extrabold bg-blue-800/80 px-2.5 py-1.5 rounded-xl active:scale-95">😅 രക്ഷപ്പെട്ടു!</button>
+        <button onclick="sendEmote('🎲 Six വരട്ടെ!')" class="text-[11px] font-extrabold bg-blue-800/80 px-2.5 py-1.5 rounded-xl active:scale-95">🎲 Six വരട്ടെ!</button>
+        <button onclick="sendEmote('👑 GG!')" class="text-[11px] font-extrabold bg-blue-800/80 px-2.5 py-1.5 rounded-xl active:scale-95">👑 GG!</button>
+      </div>
+
+      <!-- Bottom Ad Banner Container -->
+      <div id="ad-banner-slot" class="w-full bg-white text-slate-800 rounded-xl px-3 py-2 flex items-center justify-between shadow-lg border border-slate-200 mt-1">
+        <div class="flex items-center gap-2 overflow-hidden">
+          <span class="bg-amber-400 text-[#4a2500] text-[9px] font-black px-1.5 py-0.5 rounded uppercase shrink-0">AD</span>
+          <div class="truncate">
+            <div class="text-[11px] font-black text-slate-900 leading-tight truncate">Royal Ludo Rewards</div>
+            <div class="text-[9px] font-semibold text-slate-500 truncate">App ID: ca-app-pub-4104237417681828~1326292907</div>
+          </div>
+        </div>
+        <button onclick="watchRewardedAd()" class="bg-orange-500 hover:bg-orange-600 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shrink-0 shadow active:scale-95">
+          🎬 +50 💎
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAYS & MODALS ==================== -->
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+    <!-- Dramatic Capture / Mystery Popup Banner -->
+    <div id="dramatic-banner" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-50 text-center">
+      <div id="dramatic-banner-text" class="combo-banner bg-gradient-to-r from-red-600 via-amber-500 to-red-600 border-2 border-yellow-200 px-6 py-2.5 rounded-2xl font-black text-lg text-white shadow-2xl tracking-wider uppercase">
+        💥 ROYAL CAPTURE!
+      </div>
+    </div>
+
+    <!-- Floating Emote Toast -->
+    <div id="emote-popup" class="hidden fixed top-16 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-600 border-2 border-yellow-200 px-4 py-1.5 rounded-full font-extrabold text-sm shadow-xl z-50">
+    </div>
+
+    <!-- General Toast Notification -->
+    <div id="toast-box" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#041236]/95 border border-blue-400 text-white px-4 py-2 rounded-full text-xs font-extrabold shadow-2xl z-50 whitespace-nowrap">
+    </div>
+
+    <!-- Exit Confirmation Modal -->
+    <div id="modal-exit" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-5 z-50">
+      <div class="glass-panel w-full max-w-[330px] p-5 text-center">
+        <h3 class="font-black text-xl text-white mb-2">Leave Match?</h3>
+        <p class="text-sm text-blue-100 mb-5">Your current board progress will be lost if you exit to the lobby.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="closeExitModal()" class="option-card py-2.5 rounded-xl font-extrabold text-sm">Resume</button>
+          <button onclick="exitToLobby()" class="btn-orange-gloss py-2.5 rounded-xl font-extrabold text-sm">Exit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Winner Celebration Modal -->
+    <div id="modal-winner" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-5 z-50">
+      <div class="glass-panel w-full max-w-[350px] p-6 text-center border-2 border-yellow-300">
+        <div class="text-5xl mb-2">👑</div>
+        <h2 class="font-black text-2xl text-yellow-300 tracking-wide mb-1">VICTORY!</h2>
+        <p id="winner-subtitle" class="text-base font-extrabold text-white mb-4">Blue Wins the Match!</p>
+        <div id="standings-list" class="bg-[#05153d]/80 rounded-xl p-3 mb-5 space-y-2 text-left text-xs font-bold"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="exitToLobby()" class="option-card py-3 rounded-xl font-extrabold text-sm">Home</button>
+          <button onclick="rematch()" class="btn-green-gloss py-3 rounded-xl font-extrabold text-sm">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bonus Snake & Ladder Mini-Game Modal -->
+    <div id="modal-snl" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+      <div class="glass-panel w-full max-w-[360px] p-4 text-center">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-yellow-300">★ BONUS MINI-GAME</span>
+          <button onclick="closeSnlModal()" class="w-7 h-7 rounded-full bg-red-600 text-white font-black text-xs">✕</button>
+        </div>
+        <h3 class="font-black text-lg text-white mb-2">Quick Snake &amp; Ladder (1–25)</h3>
+        <div id="snl-grid" class="grid grid-cols-5 gap-1 bg-[#061640] p-2 rounded-xl border border-blue-400/50 mb-3"></div>
+        <div class="flex items-center justify-between px-2">
+          <div id="snl-status" class="text-xs font-extrabold text-blue-100">You: Pos 1 | Bot: Pos 1</div>
+          <button onclick="rollSnlDice()" id="snl-roll-btn" class="btn-green-gloss px-4 py-2 rounded-xl font-extrabold text-sm">Roll 🎲</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lucky Spin Wheel Modal -->
+    <div id="modal-spin" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+      <div class="glass-panel w-full max-w-[340px] p-5 text-center border-2 border-yellow-300 relative">
+        <button onclick="closeSpinWheelModal()" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-red-600 text-white font-black text-xs">✕</button>
+        <div class="text-xs font-black text-yellow-300 tracking-widest uppercase mb-1">★ ROYAL FORTUNE ★</div>
+        <h3 class="font-black text-xl text-white mb-4">Daily Lucky Spin</h3>
+
+        <div class="relative w-52 h-52 mx-auto mb-5 flex items-center justify-center">
+          <!-- Pointer Arrow -->
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-2xl drop-shadow">🔻</div>
+          <!-- Spinning Wheel SVG -->
+          <svg id="spin-wheel-svg" viewBox="0 0 200 200" class="w-full h-full rounded-full border-4 border-yellow-300 shadow-2xl transition-transform duration-[2600ms] ease-out">
+            <path d="M100,100 L100,0 A100,100 0 0,1 186.6,50 Z" fill="#ef4444"/>
+            <path d="M100,100 L186.6,50 A100,100 0 0,1 186.6,150 Z" fill="#f59e0b"/>
+            <path d="M100,100 L186.6,150 A100,100 0 0,1 100,200 Z" fill="#10b981"/>
+            <path d="M100,100 L100,200 A100,100 0 0,1 13.4,150 Z" fill="#3b82f6"/>
+            <path d="M100,100 L13.4,150 A100,100 0 0,1 13.4,50 Z" fill="#8b5cf6"/>
+            <path d="M100,100 L13.4,50 A100,100 0 0,1 100,0 Z" fill="#ec4899"/>
+            <text x="135" y="42" fill="#fff" font-size="12" font-weight="900" transform="rotate(30 135 42)">+100💎</text>
+            <text x="158" y="104" fill="#fff" font-size="12" font-weight="900" transform="rotate(90 158 104)">⚡x2</text>
+            <text x="132" y="164" fill="#fff" font-size="12" font-weight="900" transform="rotate(150 132 164)">+50💎</text>
+            <text x="68" y="164" fill="#fff" font-size="12" font-weight="900" transform="rotate(210 68 164)">+250💎</text>
+            <text x="42" y="104" fill="#fff" font-size="12" font-weight="900" transform="rotate(270 42 104)">⚡x3</text>
+            <text x="68" y="42" fill="#fff" font-size="12" font-weight="900" transform="rotate(330 68 42)">+75💎</text>
+            <circle cx="100" cy="100" r="20" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <button onclick="spinLuckyWheel()" id="spin-action-btn" class="btn-orange-gloss w-full py-3 rounded-2xl font-black text-lg tracking-wide text-white">
+          SPIN NOW (1 FREE TODAY)
+        </button>
+        <p id="spin-daily-note" class="text-[11px] font-bold text-blue-200 mt-2">
+          1 Free Daily Chance • Watch Ad for extra spin
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Adcash Interstitial: triggered only at selected game events -->
+  <script id="aclib" type="text/javascript" src="https://acscdn.com/script/aclib.js"></script>
+  <script type="text/javascript">
+    const ADCASH_INTERSTITIAL_ZONE_ID = '12561810';
+    const ADCASH_INTERSTITIAL_COOLDOWN_MS = 45000;
+    let lastAdcashInterstitialAt = 0;
+
+    function triggerAdcashInterstitial(eventName) {
+      const now = Date.now();
+      if (now - lastAdcashInterstitialAt < ADCASH_INTERSTITIAL_COOLDOWN_MS) return false;
+
+      try {
+        if (window.aclib && typeof window.aclib.runInterstitial === 'function') {
+          window.aclib.runInterstitial({ zoneId: ADCASH_INTERSTITIAL_ZONE_ID });
+          lastAdcashInterstitialAt = now;
+          console.log('Adcash interstitial requested:', eventName || 'game-event');
+          return true;
+        }
+      } catch (e) {
+        console.warn('Adcash interstitial could not be started:', e);
+      }
+      return false;
+    }
+
+    // Banner ad zone supplied by the publisher.
+    // Keep the banner in the lobby area, separate from the active game board.
+    if (window.aclib && typeof window.aclib.runBanner === 'function') {
+      window.aclib.runBanner({ zoneId: '12561818' });
+    }
+
+    // AutoTag is intentionally not started: it can show formats at uncontrolled
+    // times, including during a live match. Only the event calls below are used.
+  </script>
+
+  <script>
+    /**
+     * =========================================================================
+     * ROYAL LUDO - COMPLETE GAME ENGINE & UI CONTROLLER
+     * =========================================================================
+     */
+
+    // --- SOUND SYNTHESIZER (Web Audio API - Zero External URLs) ---
+    const AudioEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function playTone(freq, type, duration, gainVal = 0.14, delay = 0) {
+        if (!enabled) return;
+        try {
+          ensureCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        },
+        isEnabled() {
+          return enabled;
+        },
+        click() {
+          playTone(540, 'sine', 0.08, 0.12);
+        },
+        diceRoll() {
+          for (let i = 0; i < 5; i++) {
+            playTone(220 + Math.random() * 260, 'triangle', 0.06, 0.1, i * 0.055);
+          }
+        },
+        step() {
+          playTone(420, 'sine', 0.07, 0.11);
+        },
+        capture() {
+          playTone(520, 'sawtooth', 0.12, 0.14, 0);
+          playTone(320, 'sawtooth', 0.18, 0.14, 0.1);
+        },
+        homeGoal() {
+          playTone(523.25, 'triangle', 0.14, 0.15, 0);
+          playTone(659.25, 'triangle', 0.14, 0.15, 0.1);
+          playTone(783.99, 'triangle', 0.25, 0.16, 0.2);
+        },
+        win() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => playTone(n, 'triangle', 0.25, 0.18, i * 0.12));
+        }
+      };
+    })();
+
+    // --- AVATAR & PIN SVG GENERATORS ---
+    function getPinSVG(colorKey, size = 34) {
+      const palette = {
+        blue:   { main: '#1d8cf8', light: '#7cc4ff', dark: '#0b4fa8' },
+        red:    { main: '#ef233c', light: '#ff8594', dark: '#9b0c1e' },
+        green:  { main: '#16a34a', light: '#6ee799', dark: '#0a5c28' },
+        yellow: { main: '#facc15', light: '#fef08a', dark: '#b47b00' }
+      }[colorKey];
+
+      return `
+        <svg viewBox="0 0 40 48" width="${size}" height="${size * 1.15}" class="drop-shadow">
+          <path d="M20,46 C20,46 5,29 5,17 C5,8.7 11.7,2 20,2 C28.3,2 35,8.7 35,17 C35,29 20,46 20,46 Z"
+                fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="20" cy="17" r="11" fill="${palette.main}" stroke="${palette.dark}" stroke-width="1.5"/>
+          <ellipse cx="16.5" cy="13.5" rx="4.5" ry="2.8" transform="rotate(-25 16.5 13.5)" fill="${palette.light}" opacity="0.85"/>
+        </svg>
+      `;
+    }
+
+    function getAvatarSVG(characterType) {
+      if (characterType === 'blue') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect width="100" height="100" fill="#1e3a8a"/>
+            <path d="M20,96 C20,68 80,68 80,96 Z" fill="#172554"/>
+            <circle cx="50" cy="46" r="21" fill="#d9916c"/>
+            <path d="M24,48 C20,18 80,18 76,48 C72,30 28,30 24,48 Z" fill="#23120b"/>
+            <path d="M24,44 Q18,72 28,88 M76,44 Q82,72 72,88" stroke="#23120b" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <circle cx="42" cy="46" r="2.7" fill="#1c0d06"/>
+            <circle cx="58" cy="46" r="2.7" fill="#1c0d06"/>
+            <path d="M44,57 Q50,62 56,57" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (characterType === 'red') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect width="100" height="100" fill="#1d4ed8"/>
+            <path d="M20,96 C20,68 80,68 80,96 Z" fill="#ea580c"/>
+            <path d="M36,72 L50,96 L64,72 Z" fill="#1e293b"/>
+            <circle cx="50" cy="47" r="20" fill="#e09a74"/>
+            <path d="M29,42 C28,20 72,18 71,42 C66,28 34,28 29,42 Z" fill="#29170e"/>
+            <circle cx="42" cy="47" r="2.6" fill="#1c0d06"/>
+            <circle cx="58" cy="47" r="2.6" fill="#1c0d06"/>
+            <path d="M44,58 Q50,62 56,58" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (characterType === 'green') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect width="100" height="100" fill="#1e40af"/>
+            <path d="M18,96 C18,68 82,68 82,96 Z" fill="#991b1b"/>
+            <path d="M32,72 L50,94 L68,72 Z" fill="#fbbf24"/>
+            <circle cx="50" cy="48" r="20" fill="#d68c65"/>
+            <path d="M30,45 Q26,70 34,82 M70,45 Q74,70 66,82" stroke="#1c110a" stroke-width="8" fill="none"/>
+            <path d="M34,56 Q50,72 66,56" stroke="#1c110a" stroke-width="5" fill="none"/>
+            <polygon points="31,29 36,16 44,24 50,14 56,24 64,16 69,29" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+            <circle cx="42" cy="47" r="2.6" fill="#1c0d06"/>
+            <circle cx="58" cy="47" r="2.6" fill="#1c0d06"/>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect width="100" height="100" fill="#1d4ed8"/>
+          <path d="M20,96 C20,68 80,68 80,96 Z" fill="#0284c7"/>
+          <circle cx="50" cy="47" r="20" fill="#e5a37e"/>
+          <path d="M26,48 C22,20 78,20 74,48 C68,30 32,30 26,48 Z" fill="#5c2d16"/>
+          <path d="M26,45 Q20,74 30,88 M74,45 Q80,74 70,88" stroke="#5c2d16" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <circle cx="42" cy="47" r="2.6" fill="#1c0d06"/>
+          <circle cx="58" cy="47" r="2.6" fill="#1c0d06"/>
+          <path d="M43,57 Q50,63 57,57" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function getDiceFaceSVG(val) {
+      const pipPositions = {
+        1: [[50, 50]],
+        2: [[28, 28], [72, 72]],
+        3: [[26, 26], [50, 50], [74, 74]],
+        4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+        5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+        6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+      }[val || 1];
+
+      const circles = pipPositions.map(([cx, cy]) => {
+        const isOne = val === 1;
+        return `<circle cx="${cx}" cy="${cy}" r="${isOne ? 13 : 9.5}" fill="${isOne ? '#dc2626' : '#1e293b'}"/>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${circles}</svg>`;
+    }
+
+    // --- APP STATE & CONFIGURATION ---
+    const THEMES = [
+      { name: 'CLASSIC', red: '#e62229', green: '#139c49', yellow: '#f7c815', blue: '#288ce2', boardBg: '#ffffff' },
+      { name: 'ROYAL GOLD', red: '#d92638', green: '#0f8a5f', yellow: '#f59e0b', blue: '#1d63dc', boardBg: '#fffbeb' },
+      { name: 'NEON NIGHT', red: '#ff2a5f', green: '#00c875', yellow: '#ffd60a', blue: '#0096ff', boardBg: '#f1f5f9' }
+    ];
+
+    const appState = {
+      gems: 120,
+      mode: 'computer',         // 'computer' | 'local'
+      subMode: 'classic',       // 'classic' | 'rush' | 'individual' | 'teamup'
+      themeIdx: 0,
+      playerCount: 4,           // 2 | 3 | 4
+      humanColor: 'blue',       // 'blue' | 'red' | 'green' | 'yellow'
+      localPlayers: [
+        { color: 'blue',   name: 'Player 1', isAI: false },
+        { color: 'red',    name: 'Player 2', isAI: false },
+        { color: 'green',  name: 'Player 3', isAI: false },
+        { color: 'yellow', name: 'Player 4', isAI: false }
+      ]
+    };
+
+    ['blue', 'red', 'green', 'yellow'].forEach(c => {
+      document.getElementById(`pin-icon-${c}`).innerHTML = getPinSVG(c, 34);
+    });
+
+    // --- UI NAVIGATION & SETUP HANDLERS ---
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2300);
+    }
+
+    function addFreeGems() {
+      AudioEngine.homeGoal();
+      appState.gems += 50;
+      document.getElementById('gem-count').textContent = appState.gems;
+      showToast('+50 Royal Gems Collected!');
+    }
+
+    function shareGameLink() {
+      AudioEngine.click();
+      const dummy = document.createElement('input');
+      dummy.value = window.location.href;
+      document.body.appendChild(dummy);
+      dummy.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(dummy);
+      showToast('Game invite link copied to clipboard!');
+    }
+
+    function toggleSoundSetting() {
+      const on = AudioEngine.toggle();
+      document.getElementById('game-sound-btn').textContent = on ? '🔊' : '🔇';
+      showToast(on ? 'Sound Effects: ON' : 'Sound Effects: MUTED');
+    }
+
+    function goHome() {
+      AudioEngine.click();
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-home').classList.remove('hidden');
+    }
+
+    function openSetup(mode) {
+      AudioEngine.click();
+      appState.mode = mode;
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+
+      const badge = document.getElementById('setup-mode-badge');
+      const compModes = document.getElementById('setup-computer-modes');
+      const locModes = document.getElementById('setup-local-modes');
+      const compColorSec = document.getElementById('computer-color-section');
+      const locNamesSec = document.getElementById('local-names-section');
+
+      if (mode === 'computer') {
+        badge.textContent = 'VS COMPUTER';
+        compModes.classList.remove('hidden');
+        locModes.classList.add('hidden');
+        compColorSec.classList.remove('hidden');
+        locNamesSec.classList.add('hidden');
+        selectSubMode('classic');
+      } else {
+        badge.textContent = 'LOCAL PASS & PLAY';
+        compModes.classList.add('hidden');
+        locModes.classList.remove('hidden');
+        compColorSec.classList.add('hidden');
+        locNamesSec.classList.remove('hidden');
+        selectSubMode('individual');
+        renderLocalPlayerInputs();
+      }
+    }
+
+    function selectSubMode(sub) {
+      AudioEngine.click();
+      appState.subMode = sub;
+      ['classic', 'rush', 'individual', 'teamup'].forEach(id => {
+        const el = document.getElementById(`card-${id}`);
+        if (!el) return;
+        const badge = el.querySelector('.check-badge');
+        if (id === sub) {
+          el.classList.add('selected');
+          badge.classList.remove('hidden');
+        } else {
+          el.classList.remove('selected');
+          badge.classList.add('hidden');
+        }
+      });
+
+      if (sub === 'teamup') {
+        selectPlayerCount(4);
+      }
+    }
+
+    function cycleTheme() {
+      AudioEngine.click();
+      appState.themeIdx = (appState.themeIdx + 1) % THEMES.length;
+      document.getElementById('theme-label').textContent = THEMES[appState.themeIdx].name;
+    }
+
+    function selectPlayerCount(count) {
+      AudioEngine.click();
+      if (appState.subMode === 'teamup' && count !== 4) {
+        showToast('Team Up requires 4 Players (2 vs 2)!');
+        count = 4;
+      }
+      appState.playerCount = count;
+      [2, 3, 4].forEach(n => {
+        const btn = document.getElementById(`btn-${n}p`);
+        const badge = btn.querySelector('.check-badge');
+        if (n === count) {
+          btn.classList.add('selected');
+          badge.classList.remove('hidden');
+        } else {
+          btn.classList.remove('selected');
+          badge.classList.add('hidden');
+        }
+      });
+      if (appState.mode === 'local') {
+        renderLocalPlayerInputs();
+      }
+    }
+
+    function selectHumanColor(color) {
+      AudioEngine.click();
+      appState.humanColor = color;
+      ['blue', 'red', 'green', 'yellow'].forEach(c => {
+        const btn = document.getElementById(`color-opt-${c}`);
+        const badge = btn.querySelector('.check-badge');
+        if (c === color) {
+          btn.classList.add('selected');
+          badge.classList.remove('hidden');
+        } else {
+          btn.classList.remove('selected');
+          badge.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderLocalPlayerInputs() {
+      const container = document.getElementById('player-inputs-list');
+      const count = appState.playerCount;
+      const activeIndices = count === 2 ? [0, 2] : count === 3 ? [0, 1, 2] : [0, 1, 2, 3];
+
+      container.innerHTML = activeIndices.map((idx, rowNum) => {
+        const p = appState.localPlayers[idx];
+        return `
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 flex justify-center">${getPinSVG(p.color, 24)}</div>
+            <div class="w-9 h-9 rounded-lg border border-blue-300 overflow-hidden shrink-0">
+              ${getAvatarSVG(p.color)}
+            </div>
+            <input type="text" maxlength="12" value="${p.name}"
+              onchange="updateLocalPlayerName(${idx}, this.value)"
+              class="flex-1 bg-transparent border-b-2 border-blue-200/70 focus:border-yellow-300 outline-none text-sm font-extrabold text-white px-1 py-1" />
+            ${rowNum > 0 ? `
+              <button onclick="toggleLocalPlayerAI(${idx})" title="Toggle Bot"
+                class="w-9 h-9 rounded-full border ${p.isAI ? 'bg-amber-500 border-yellow-200' : 'bg-blue-800/70 border-blue-400/60'} flex items-center justify-center text-sm shadow">
+                🤖
+              </button>
+            ` : '<div class="w-9"></div>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateLocalPlayerName(idx, val) {
+      appState.localPlayers[idx].name = val.trim() || `Player ${idx + 1}`;
+    }
+
+    function toggleLocalPlayerAI(idx) {
+      AudioEngine.click();
+      appState.localPlayers[idx].isAI = !appState.localPlayers[idx].isAI;
+      renderLocalPlayerInputs();
+    }
+
+    function showRuleHelp() {
+      AudioEngine.click();
+      showToast('Classic: Standard Ludo | Rush: 1 token starts open & fast captures!');
+    }
+
+    /**
+     * =========================================================================
+     * LUDO BOARD COORDINATES & GAME LOGIC (15x15 GRID)
+     * =========================================================================
+     */
+
+    const MAIN_TRACK = [
+      [1,6],[2,6],[3,6],[4,6],[5,6],
+      [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
+      [7,0],[8,0],
+      [8,1],[8,2],[8,3],[8,4],[8,5],
+      [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
+      [14,7],[14,8],
+      [13,8],[12,8],[11,8],[10,8],[9,8],
+      [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+      [7,14],[6,14],
+      [6,13],[6,12],[6,11],[6,10],[6,9],
+      [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+      [0,7],[0,6]
+    ];
+
+    const HOME_PATHS = {
+      red:    [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+      green:  [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+      yellow: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
+      blue:   [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]
+    };
+
+    const START_OFFSETS = {
+      red: 0,
+      green: 13,
+      yellow: 26,
+      blue: 39
+    };
+
+    const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+    const YARD_COORDS = {
+      red:    [[2.1, 2.1], [3.9, 2.1], [2.1, 3.9], [3.9, 3.9]],
+      green:  [[11.1, 2.1], [12.9, 2.1], [11.1, 3.9], [12.9, 3.9]],
+      blue:   [[2.1, 11.1], [3.9, 11.1], [2.1, 12.9], [3.9, 12.9]],
+      yellow: [[11.1, 11.1], [12.9, 11.1], [11.1, 12.9], [12.9, 12.9]]
+    };
+
+    const TURN_ORDER = ['blue', 'red', 'green', 'yellow'];
+
+    let game = null;
+    let canvas = null;
+    let ctx = null;
+    let animFrameId = null;
+
+    function playStartMatchAd(onDone) {
+      if (typeof onDone !== 'function') onDone = () => {};
+      triggerAdcashInterstitial('game-start');
+
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+        const { AdMob } = window.Capacitor.Plugins;
+        const admobConfig = {
+          appId: 'ca-app-pub-4104237417681828~1326292907',
+          rewardedAdId: 'ca-app-pub-4104237417681828/6387047896',
+          secondaryAdUnitId: 'ca-app-pub-4104237417681828/1587990663'
+        };
+        AdMob.initialize({ appId: admobConfig.appId })
+          .then(() => AdMob.prepareRewardVideoAd({ adId: admobConfig.rewardedAdId, isTesting: false }))
+          .then(() => AdMob.showRewardVideoAd())
+          .catch(() => AdMob.prepareRewardVideoAd({ adId: admobConfig.secondaryAdUnitId, isTesting: false }).then(() => AdMob.showRewardVideoAd()))
+          .finally(() => onDone());
+        return;
+      }
+
+      if (typeof adBreak === 'function') {
+        let finished = false;
+        const completeOnce = () => {
+          if (finished) return;
+          finished = true;
+          onDone();
+        };
+        adBreak({
+          type: 'start',
+          name: 'royal-ludo-match-start',
+          beforeAd: () => showToast('🎬 Loading Match Ad...'),
+          afterAd: completeOnce,
+          adBreakDone: completeOnce
+        });
+        setTimeout(completeOnce, 1800);
+        return;
+      }
+
+      showToast('🎬 Match Ad...');
+      setTimeout(onDone, 900);
+    }
+
+    function requestExtraChance(reasonText = 'Extra Chance') {
+      watchRewardedAd(() => {
+        if (game) {
+          game.rerollsLeft += 2;
+          document.getElementById('reroll-count').textContent = game.rerollsLeft;
+          if (game.phase === 'WAITING_ROLL') {
+            updateTurnUI();
+          }
+        }
+        appState.gems += 25;
+        document.getElementById('gem-count').textContent = appState.gems;
+        AudioEngine.homeGoal();
+        showToast(`⚡ ${reasonText} Unlocked! +2 Re-Rolls & +25 Gems`);
+        speakVoice('Extra chance unlocked! Good luck!');
+      });
+    }
+
+    function startMatch() {
+      AudioEngine.click();
+      playStartMatchAd(() => {
+        beginMatchSetup();
+      });
+    }
+
+    function beginMatchSetup() {
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      let activeColors = ['blue', 'red', 'green', 'yellow'];
+      if (appState.playerCount === 2) {
+        if (appState.mode === 'computer') {
+          const opp = { blue: 'green', green: 'blue', red: 'yellow', yellow: 'red' }[appState.humanColor];
+          activeColors = [appState.humanColor, opp];
+        } else {
+          activeColors = ['blue', 'green'];
+        }
+      } else if (appState.playerCount === 3) {
+        activeColors = ['blue', 'red', 'green'];
+        if (appState.mode === 'computer' && appState.humanColor === 'yellow') {
+          activeColors = ['yellow', 'blue', 'red'];
+        }
+      }
+
+      const players = {};
+      TURN_ORDER.forEach((color, idx) => {
+        const active = activeColors.includes(color);
+        let name = `Player ${idx + 1}`;
+        let isAI = true;
+
+        if (appState.mode === 'computer') {
+          if (color === appState.humanColor) {
+            name = 'You';
+            isAI = false;
+          } else {
+            const botNames = { red: 'Aarav', green: 'Raja', yellow: 'Diya', blue: 'Kavya' };
+            name = botNames[color];
+            isAI = true;
+          }
+        } else {
+          const lp = appState.localPlayers[idx];
+          name = lp.name;
+          isAI = lp.isAI;
+        }
+
+        const initialSteps = (appState.subMode === 'rush') ? [0, -1, -1, -1] : [-1, -1, -1, -1];
+
+        players[color] = {
+          color,
+          active,
+          name,
+          isAI,
+          tokens: initialSteps,
+          shields: [false, false, false, false],
+          finishedCount: 0
+        };
+      });
+
+      let firstTurnIdx = TURN_ORDER.findIndex(c => players[c].active && !players[c].isAI);
+      if (firstTurnIdx === -1) firstTurnIdx = TURN_ORDER.findIndex(c => players[c].active);
+
+      game = {
+        players,
+        turnIdx: firstTurnIdx,
+        diceValue: 6,
+        phase: 'WAITING_ROLL',
+        consecutiveSixes: 0,
+        rerollsLeft: 4,
+        firstRollDone: false,
+        winners: [],
+        playableTokens: []
+      };
+
+      setupGameHUD();
+      initBoardCanvas();
+      updateTurnUI();
+      speakVoice(`Let's play Royal Ludo! ${players[TURN_ORDER[firstTurnIdx]].name}'s turn!`);
+      checkBotTurn();
+    }
+
+    function setupGameHUD() {
+      TURN_ORDER.forEach(color => {
+        const p = game.players[color];
+        const hud = document.getElementById(`hud-${color}`);
+        document.getElementById(`avatar-box-${color}`).innerHTML = getAvatarSVG(color);
+        document.getElementById(`dice-face-${color}`).innerHTML = getDiceFaceSVG(6);
+
+        const nameEl = document.getElementById(`name-${color}`);
+        if (nameEl) nameEl.textContent = p.active ? p.name : 'Inactive';
+
+        const subEl = document.getElementById(`sub-${color}`);
+        if (subEl) subEl.textContent = p.active ? (p.isAI ? 'CPU' : 'HUMAN') : '';
+
+        if (p.active) {
+          hud.classList.remove('opacity-35', 'pointer-events-none');
+        } else {
+          hud.classList.add('opacity-35', 'pointer-events-none');
+        }
+      });
+
+      document.getElementById('reroll-count').textContent = game.rerollsLeft;
+      document.getElementById('hand-guide').classList.remove('hidden');
+    }
+
+    function initBoardCanvas() {
+      canvas = document.getElementById('ludo-canvas');
+      ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.removeEventListener('resize', resizeCanvas);
+      window.addEventListener('resize', resizeCanvas);
+
+      canvas.onclick = (e) => {
+        if (!game || game.phase !== 'SELECT_TOKEN') return;
+        const currColor = TURN_ORDER[game.turnIdx];
+        if (game.players[currColor].isAI) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+        const cellSize = rect.width / 15;
+
+        for (const tIdx of game.playableTokens) {
+          const [gx, gy] = getTokenGridPos(currColor, tIdx);
+          const px = (gx + 0.5) * cellSize;
+          const py = (gy + 0.5) * cellSize;
+          const dist = Math.hypot(clickX - px, clickY - py);
+          if (dist <= cellSize * 0.9) {
+            executeTokenMove(currColor, tIdx);
+            return;
+          }
+        }
+      };
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      function renderLoop() {
+        drawBoard();
+        animFrameId = requestAnimationFrame(renderLoop);
+      }
+      renderLoop();
+    }
+
+    function updateTurnUI() {
+      const currColor = TURN_ORDER[game.turnIdx];
+      const currPlayer = game.players[currColor];
+      const theme = THEMES[appState.themeIdx];
+
+      document.getElementById('turn-text').textContent =
+        game.phase === 'SELECT_TOKEN'
+          ? `${currPlayer.name}: Pick Token`
+          : `${currPlayer.name}'s Turn`;
+
+      document.getElementById('turn-dot').style.backgroundColor = theme[currColor];
+
+      TURN_ORDER.forEach(c => {
+        const p = game.players[c];
+        const hud = document.getElementById(`hud-${c}`);
+        const avatarBox = document.getElementById(`avatar-box-${c}`);
+        const slot = document.getElementById(`dice-slot-${c}`);
+
+        if (!p.active) {
+          hud.classList.add('opacity-20', 'pointer-events-none');
+          return;
+        }
+
+        if (c === currColor) {
+          hud.classList.remove('opacity-40', 'scale-95');
+          hud.classList.add('opacity-100', 'scale-105');
+          avatarBox.style.borderColor = '#facc15';
+          avatarBox.style.boxShadow = '0 0 16px rgba(250, 204, 21, 0.85)';
+          if (game.phase === 'WAITING_ROLL') slot.classList.add('active-turn');
+          else slot.classList.remove('active-turn');
+        } else {
+          hud.classList.remove('opacity-100', 'scale-105');
+          hud.classList.add('opacity-40', 'scale-95');
+          avatarBox.style.borderColor = '#4ea8ff';
+          avatarBox.style.boxShadow = 'none';
+          slot.classList.remove('active-turn');
+        }
+      });
+
+      const hand = document.getElementById('hand-guide');
+      if (!game.firstRollDone && !currPlayer.isAI && game.phase === 'WAITING_ROLL') {
+        const targetSlot = document.getElementById(`dice-slot-${currColor}`);
+        if (targetSlot && hand.parentElement !== targetSlot) {
+          targetSlot.appendChild(hand);
+        }
+        hand.classList.remove('hidden');
+      } else {
+        hand.classList.add('hidden');
+      }
+    }
+
+    function handleHumanDiceClick(color) {
+      if (!game || game.phase !== 'WAITING_ROLL') return;
+      const currColor = TURN_ORDER[game.turnIdx];
+      if (color !== currColor) return;
+      if (game.players[currColor].isAI) return;
+
+      game.firstRollDone = true;
+      rollDiceForTurn();
+    }
+
+    function usePowerReroll() {
+      if (!game || game.rerollsLeft <= 0) {
+        showToast('No Power Re-Rolls left! Watching ad for Extra Chance...');
+        requestExtraChance('Extra Chance');
+        return;
+      }
+      const currColor = TURN_ORDER[game.turnIdx];
+      if (game.players[currColor].isAI) return;
+      if (game.phase !== 'WAITING_ROLL' && game.phase !== 'SELECT_TOKEN') return;
+
+      game.rerollsLeft--;
+      document.getElementById('reroll-count').textContent = game.rerollsLeft;
+      showToast('⚡ Power Re-Roll Activated!');
+      rollDiceForTurn(true);
+    }
+
+    function rollDiceForTurn(boostLuck = false) {
+      const currColor = TURN_ORDER[game.turnIdx];
+      const player = game.players[currColor];
+      game.phase = 'ROLLING';
+      updateTurnUI();
+      AudioEngine.diceRoll();
+
+      const slot = document.getElementById(`dice-slot-${currColor}`);
+      const face = document.getElementById(`dice-face-${currColor}`);
+      slot.classList.add('dice-rolling');
+
+      let ticks = 0;
+      const rollInterval = setInterval(() => {
+        ticks++;
+        face.innerHTML = getDiceFaceSVG(Math.floor(Math.random() * 6) + 1);
+        if (ticks >= 7) {
+          clearInterval(rollInterval);
+          slot.classList.remove('dice-rolling');
+
+          let rolled = Math.floor(Math.random() * 6) + 1;
+          const allInYard = player.tokens.every(s => s === -1 || s === 56);
+          if ((boostLuck || allInYard) && rolled !== 6 && Math.random() < 0.25) {
+            rolled = 6;
+          }
+
+          game.diceValue = rolled;
+          face.innerHTML = getDiceFaceSVG(rolled);
+
+          if (rolled === 6) {
+            speakVoice('Six! Bonus roll!');
+            game.consecutiveSixes++;
+            if (game.consecutiveSixes >= 3) {
+              showToast('Three 6s in a row! Turn skipped.');
+              speakVoice('Three sixes! Turn skipped.');
+              game.consecutiveSixes = 0;
+              setTimeout(advanceTurn, 750);
+              return;
+            }
+          } else {
+            game.consecutiveSixes = 0;
+          }
+
+          evaluatePlayableTokens(currColor, rolled);
+        }
+      }, 55);
+    }
+
+    function evaluatePlayableTokens(color, diceVal) {
+      const player = game.players[color];
+      const playable = [];
+
+      player.tokens.forEach((step, idx) => {
+        if (step === 56) return;
+        if (step === -1) {
+          if (diceVal === 6) playable.push(idx);
+        } else if (step + diceVal <= 56) {
+          playable.push(idx);
+        }
+      });
+
+      game.playableTokens = playable;
+
+      if (playable.length === 0) {
+        setTimeout(advanceTurn, 650);
+        return;
+      }
+
+      const uniquePositions = new Set(playable.map(i => player.tokens[i]));
+      if (player.isAI) {
+        game.phase = 'SELECT_TOKEN';
+        updateTurnUI();
+        setTimeout(() => {
+          const chosenIdx = chooseBestAIMove(color, playable, diceVal);
+          executeTokenMove(color, chosenIdx);
+        }, 550);
+      } else if (uniquePositions.size === 1) {
+        executeTokenMove(color, playable[0]);
+      } else {
+        game.phase = 'SELECT_TOKEN';
+        updateTurnUI();
+      }
+    }
+
+    function chooseBestAIMove(color, playable, diceVal) {
+      let bestIdx = playable[0];
+      let bestScore = -999;
+
+      for (const idx of playable) {
+        const curStep = game.players[color].tokens[idx];
+        let score = 0;
+
+        if (curStep === -1) {
+          score += 55;
+        } else {
+          const nextStep = curStep + diceVal;
+          if (nextStep === 56) score += 90;
+          if (nextStep <= 50) {
+            const absTile = (START_OFFSETS[color] + nextStep) % 52;
+            if (SAFE_TRACK_INDICES.has(absTile)) score += 35;
+            if (canCaptureAt(color, absTile)) score += 110;
+          }
+          score += nextStep * 0.6;
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = idx;
+        }
+      }
+      return bestIdx;
+    }
+
+    function canCaptureAt(moverColor, absTile) {
+      if (SAFE_TRACK_INDICES.has(absTile)) return false;
+      for (const c of TURN_ORDER) {
+        if (c === moverColor || !game.players[c].active) continue;
+        if (isTeammate(moverColor, c)) continue;
+        for (const s of game.players[c].tokens) {
+          if (s >= 0 && s <= 50) {
+            const otherAbs = (START_OFFSETS[c] + s) % 52;
+            if (otherAbs === absTile) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function isTeammate(c1, c2) {
+      if (appState.subMode !== 'teamup') return false;
+      return (c1 === 'blue' && c2 === 'green') || (c1 === 'green' && c2 === 'blue') ||
+             (c1 === 'red' && c2 === 'yellow') || (c1 === 'yellow' && c2 === 'red');
+    }
+
+    function executeTokenMove(color, tokenIdx) {
+      game.phase = 'MOVING';
+      game.playableTokens = [];
+      updateTurnUI();
+
+      const player = game.players[color];
+      const startStep = player.tokens[tokenIdx];
+
+      if (startStep === -1) {
+        player.tokens[tokenIdx] = 0;
+        AudioEngine.step();
+        setTimeout(() => {
+          game.phase = 'WAITING_ROLL';
+          updateTurnUI();
+          checkBotTurn();
+        }, 320);
+        return;
+      }
+
+      let stepsRemaining = game.diceValue;
+      const hopTimer = setInterval(() => {
+        player.tokens[tokenIdx]++;
+        stepsRemaining--;
+        AudioEngine.step();
+
+        if (stepsRemaining <= 0) {
+          clearInterval(hopTimer);
+          onTokenLanded(color, tokenIdx);
+        }
+      }, 150);
+    }
+
+    function onTokenLanded(color, tokenIdx) {
+      const player = game.players[color];
+      const finalStep = player.tokens[tokenIdx];
+      let earnedBonusRoll = (game.diceValue === 6);
+
+      if (finalStep === 56) {
+        AudioEngine.homeGoal();
+        triggerConfetti(35);
+        earnedBonusRoll = true;
+        player.finishedCount = player.tokens.filter(s => s === 56).length;
+        showDramaticBanner(`👑 ${player.name} SCORED HOME!`);
+        speakVoice(`Awesome! ${player.name} reached home!`);
+
+        if (checkVictoryCondition(color)) return;
+      } else if (finalStep >= 0 && finalStep <= 50) {
+        const absTile = (START_OFFSETS[color] + finalStep) % 52;
+        if (!SAFE_TRACK_INDICES.has(absTile)) {
+          for (const oppColor of TURN_ORDER) {
+            if (oppColor === color || !game.players[oppColor].active) continue;
+            if (isTeammate(color, oppColor)) continue;
+
+            game.players[oppColor].tokens.forEach((oppStep, oppIdx) => {
+              if (oppStep >= 0 && oppStep <= 50) {
+                const oppAbs = (START_OFFSETS[oppColor] + oppStep) % 52;
+                if (oppAbs === absTile) {
+                  game.players[oppColor].tokens[oppIdx] = -1;
+                  earnedBonusRoll = true;
+                  AudioEngine.capture();
+                  triggerConfetti(45);
+                  showDramaticBanner(`💥 ${player.name} CAPTURED ${game.players[oppColor].name}!`);
+                  speakVoice(`Boom! ${player.name} captured ${game.players[oppColor].name}!`);
+                }
+              }
+            });
+          }
+        }
+      }
+
+      if (earnedBonusRoll) {
+        game.phase = 'WAITING_ROLL';
+        updateTurnUI();
+        checkBotTurn();
+      } else {
+        advanceTurn();
+      }
+    }
+
+    function checkVictoryCondition(color) {
+      const player = game.players[color];
+      if (player.finishedCount === 4 && !game.winners.includes(color)) {
+        game.winners.push(color);
+      }
+
+      if (appState.subMode === 'teamup') {
+        const bgDone = game.players.blue.finishedCount + game.players.green.finishedCount === 8;
+        const ryDone = game.players.red.finishedCount + game.players.yellow.finishedCount === 8;
+        if (bgDone || ryDone) {
+          endMatch(bgDone ? 'Blue & Green Team Wins!' : 'Red & Yellow Team Wins!');
+          return true;
+        }
+      } else {
+        const activeCount = TURN_ORDER.filter(c => game.players[c].active).length;
+        if (game.winners.length >= activeCount - 1 || game.winners.length >= 1) {
+          const winPlayer = game.players[game.winners[0]];
+          endMatch(`${winPlayer.name} (${winPlayer.color.toUpperCase()}) Wins!`);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function advanceTurn() {
+      game.consecutiveSixes = 0;
+      for (let i = 1; i <= 4; i++) {
+        const nextIdx = (game.turnIdx + i) % 4;
+        const nextColor = TURN_ORDER[nextIdx];
+        const p = game.players[nextColor];
+        if (p.active && p.finishedCount < 4) {
+          game.turnIdx = nextIdx;
+          break;
+        }
+      }
+      game.phase = 'WAITING_ROLL';
+      updateTurnUI();
+      checkBotTurn();
+    }
+
+    function checkBotTurn() {
+      if (!game || game.phase !== 'WAITING_ROLL') return;
+      const currColor = TURN_ORDER[game.turnIdx];
+      if (game.players[currColor].isAI) {
+        setTimeout(() => {
+          if (game && game.phase === 'WAITING_ROLL' && TURN_ORDER[game.turnIdx] === currColor) {
+            rollDiceForTurn();
+          }
+        }, 650);
+      }
+    }
+
+    function endMatch(headline) {
+      game.phase = 'GAME_OVER';
+      triggerAdcashInterstitial('game-end');
+      AudioEngine.win();
+      triggerConfetti(110);
+      speakVoice(`Victory! ${headline}`);
+      document.getElementById('winner-subtitle').textContent = headline;
+
+      const activePlayers = TURN_ORDER.filter(c => game.players[c].active)
+        .map(c => game.players[c])
+        .sort((a, b) => b.finishedCount - a.finishedCount);
+
+      document.getElementById('standings-list').innerHTML = activePlayers.map((p, idx) => `
+        <div class="flex items-center justify-between py-1 border-b border-blue-400/20 last:border-none">
+          <span>#${idx + 1} ${p.name} (${p.color.toUpperCase()})</span>
+          <span class="text-yellow-300">${Math.round((p.finishedCount / 4) * 100)}% Home</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-winner').classList.remove('hidden');
+    }
+
+    function rematch() {
+      AudioEngine.click();
+      document.getElementById('modal-winner').classList.add('hidden');
+      startMatch();
+    }
+
+    function confirmExitMatch() {
+      AudioEngine.click();
+      document.getElementById('modal-exit').classList.remove('hidden');
+    }
+
+    function closeExitModal() {
+      AudioEngine.click();
+      document.getElementById('modal-exit').classList.add('hidden');
+    }
+
+    function exitToLobby() {
+      AudioEngine.click();
+      triggerAdcashInterstitial('exit-to-lobby');
+      document.getElementById('modal-exit').classList.add('hidden');
+      document.getElementById('modal-winner').classList.add('hidden');
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      game = null;
+      goHome();
+    }
+
+    // --- QUICK CHAT EMOTES ---
+    function toggleQuickChat() {
+      AudioEngine.click();
+      document.getElementById('quick-chat-bar').classList.toggle('hidden');
+    }
+
+    function sendEmote(text) {
+      AudioEngine.click();
+      document.getElementById('quick-chat-bar').classList.add('hidden');
+      const popup = document.getElementById('emote-popup');
+      popup.textContent = text;
+      popup.classList.remove('hidden');
+
+      const voiceLines = {
+        '🔥 അടിപൊളി!': 'Adipoli! Awesome move!',
+        '😅 രക്ഷപ്പെട്ടു!': 'Phew! Narrow escape!',
+        '🎲 Six വരട്ടെ!': 'Come on, give me a six!',
+        '👑 GG!': 'Good game!'
+      };
+      speakVoice(voiceLines[text] || text);
+
+      clearTimeout(popup._t);
+      popup._t = setTimeout(() => popup.classList.add('hidden'), 1800);
+    }
+
+    /**
+     * =========================================================================
+     * 15x15 CANVAS BOARD RENDERING
+     * =========================================================================
+     */
+    function getTokenGridPos(color, tokenIdx) {
+      const step = game.players[color].tokens[tokenIdx];
+      if (step === -1) {
+        return YARD_COORDS[color][tokenIdx];
+      }
+      if (step >= 0 && step <= 50) {
+        const absIdx = (START_OFFSETS[color] + step) % 52;
+        return MAIN_TRACK[absIdx];
+      }
+      if (step >= 51 && step <= 55) {
+        return HOME_PATHS[color][step - 51];
+      }
+      const goalOffsets = {
+        red: [6.3, 7],
+        green: [7, 6.3],
+        yellow: [7.7, 7],
+        blue: [7, 7.7]
+      };
+      return goalOffsets[color];
+    }
+
+    function drawBoard() {
+      if (!ctx || !canvas || !game) return;
+      const w = canvas.getBoundingClientRect().width;
+      const cs = w / 15;
+      const theme = THEMES[appState.themeIdx];
+
+      ctx.clearRect(0, 0, w, w);
+
+      ctx.fillStyle = theme.boardBg;
+      ctx.fillRect(0, 0, w, w);
+
+      ctx.fillStyle = theme.red;
+      ctx.fillRect(1 * cs, 6 * cs, cs, cs);
+      ctx.fillRect(1 * cs, 7 * cs, 5 * cs, cs);
+
+      ctx.fillStyle = theme.green;
+      ctx.fillRect(8 * cs, 1 * cs, cs, cs);
+      ctx.fillRect(7 * cs, 1 * cs, cs, 5 * cs);
+
+      ctx.fillStyle = theme.yellow;
+      ctx.fillRect(13 * cs, 8 * cs, cs, cs);
+      ctx.fillRect(9 * cs, 7 * cs, 5 * cs, cs);
+
+      ctx.fillStyle = theme.blue;
+      ctx.fillRect(6 * cs, 13 * cs, cs, cs);
+      ctx.fillRect(7 * cs, 9 * cs, cs, 5 * cs);
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.1;
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const inCorner = (r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8);
+          const inCenter = (r >= 6 && r <= 8 && c >= 6 && c <= 8);
+          if (!inCorner && !inCenter) {
+            ctx.strokeRect(c * cs, r * cs, cs, cs);
+          }
+        }
+      }
+
+      drawCornerYard(0, 0, theme.red, 'red', cs);
+      drawCornerYard(9, 0, theme.green, 'green', cs);
+      drawCornerYard(0, 9, theme.blue, 'blue', cs);
+      drawCornerYard(9, 9, theme.yellow, 'yellow', cs);
+
+      const cx = 7.5 * cs;
+      const cy = 7.5 * cs;
+      const left = 6 * cs, right = 9 * cs, top = 6 * cs, bottom = 9 * cs;
+
+      drawTriangle(left, top, left, bottom, cx, cy, theme.red);
+      drawTriangle(left, top, right, top, cx, cy, theme.green);
+      drawTriangle(right, top, right, bottom, cx, cy, theme.yellow);
+      drawTriangle(left, bottom, right, bottom, cx, cy, theme.blue);
+
+      drawStar((6 + 0.5) * cs, (2 + 0.5) * cs, cs * 0.36, theme.green);
+      drawStar((12 + 0.5) * cs, (6 + 0.5) * cs, cs * 0.36, theme.yellow);
+      drawStar((8 + 0.5) * cs, (12 + 0.5) * cs, cs * 0.36, theme.blue);
+      drawStar((2 + 0.5) * cs, (8 + 0.5) * cs, cs * 0.36, theme.red);
+
+      drawEntryArrows(cs, theme);
+      drawAllTokens(cs, theme);
+    }
+
+    function drawCornerYard(startCol, startRow, colorHex, colorKey, cs) {
+      const x = startCol * cs;
+      const y = startRow * cs;
+      const size = 6 * cs;
+
+      ctx.fillStyle = colorHex;
+      ctx.fillRect(x, y, size, size);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(x, y, size, size);
+
+      const pad = cs * 0.9;
+      const innerSize = size - pad * 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = '#f8fafc';
+      roundRect(ctx, x + pad, y + pad, innerSize, innerSize, cs * 0.35);
+      ctx.fill();
+      ctx.restore();
+
+      YARD_COORDS[colorKey].forEach(([gx, gy]) => {
+        const sx = (gx + 0.5) * cs;
+        const sy = (gy + 0.5) * cs;
+        ctx.beginPath();
+        ctx.arc(sx, sy, cs * 0.44, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = colorHex;
+        ctx.stroke();
+      });
+
+      const p = game.players[colorKey];
+      const pct = p && p.active ? Math.round((p.finishedCount / 4) * 100) : 0;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.max(10, Math.round(cs * 0.44))}px Nunito, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${pct}%`, x + size / 2, y + size - pad * 0.45);
+    }
+
+    function drawTriangle(x1, y1, x2, y2, x3, y3, fill) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x3, y3);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    function drawStar(cx, cy, radius, fill) {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const outerAngle = (i * 72 - 90) * Math.PI / 180;
+        const innerAngle = (i * 72 - 54) * Math.PI / 180;
+        const ox = cx + Math.cos(outerAngle) * radius;
+        const oy = cy + Math.sin(outerAngle) * radius;
+        const ix = cx + Math.cos(innerAngle) * (radius * 0.45);
+        const iy = cy + Math.sin(innerAngle) * (radius * 0.45);
+        if (i === 0) ctx.moveTo(ox, oy);
+        else ctx.lineTo(ox, oy);
+        ctx.lineTo(ix, iy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEntryArrows(cs, theme) {
+      ctx.save();
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+
+      ctx.strokeStyle = theme.red;
+      ctx.beginPath();
+      ctx.moveTo(1.5 * cs, 8.2 * cs);
+      ctx.lineTo(0.5 * cs, 8.2 * cs);
+      ctx.lineTo(0.5 * cs, 7.5 * cs);
+      ctx.lineTo(1.1 * cs, 7.5 * cs);
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.green;
+      ctx.beginPath();
+      ctx.moveTo(6.8 * cs, 1.5 * cs);
+      ctx.lineTo(6.8 * cs, 0.5 * cs);
+      ctx.lineTo(7.5 * cs, 0.5 * cs);
+      ctx.lineTo(7.5 * cs, 1.1 * cs);
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.yellow;
+      ctx.beginPath();
+      ctx.moveTo(13.5 * cs, 6.8 * cs);
+      ctx.lineTo(14.5 * cs, 6.8 * cs);
+      ctx.lineTo(14.5 * cs, 7.5 * cs);
+      ctx.lineTo(13.9 * cs, 7.5 * cs);
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.blue;
+      ctx.beginPath();
+      ctx.moveTo(8.2 * cs, 13.5 * cs);
+      ctx.lineTo(8.2 * cs, 14.5 * cs);
+      ctx.lineTo(7.5 * cs, 14.5 * cs);
+      ctx.lineTo(7.5 * cs, 13.9 * cs);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawAllTokens(cs, theme) {
+      const currColor = TURN_ORDER[game.turnIdx];
+      const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 160);
+
+      const cellMap = {};
+      TURN_ORDER.forEach(color => {
+        const p = game.players[color];
+        if (!p.active) return;
+        p.tokens.forEach((step, idx) => {
+          const [gx, gy] = getTokenGridPos(color, idx);
+          const key = `${gx.toFixed(1)},${gy.toFixed(1)}`;
+          if (!cellMap[key]) cellMap[key] = [];
+          cellMap[key].push({ color, idx, gx, gy });
+        });
+      });
+
+      Object.values(cellMap).forEach(group => {
+        group.forEach((item, stackIdx) => {
+          const { color, idx, gx, gy } = item;
+          const isPlayable = (color === currColor && game.phase === 'SELECT_TOKEN' && game.playableTokens.includes(idx));
+
+          let offX = 0, offY = 0, scale = 1;
+          if (group.length > 1) {
+            const angle = (stackIdx / group.length) * Math.PI * 2;
+            offX = Math.cos(angle) * cs * 0.16;
+            offY = Math.sin(angle) * cs * 0.16;
+            scale = 0.86;
+          }
+
+          const px = (gx + 0.5) * cs + offX;
+          const py = (gy + 0.5) * cs + offY - (isPlayable ? pulse * 3.5 : 0);
+
+          if (isPlayable) {
+            ctx.beginPath();
+            ctx.arc(px, py + 2, cs * (0.48 + pulse * 0.1), 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          drawPinToken(px, py, cs * 0.42 * scale, theme[color]);
+        });
+      });
+    }
+
+    function drawPinToken(cx, cy, r, fillColor) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + r * 0.85, r * 0.65, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + r * 0.88);
+      ctx.bezierCurveTo(cx - r * 1.05, cy + r * 0.1, cx - r * 0.95, cy - r * 0.95, cx, cy - r * 0.95);
+      ctx.bezierCurveTo(cx + r * 0.95, cy - r * 0.95, cx + r * 1.05, cy + r * 0.1, cx, cy + r * 0.88);
+      ctx.closePath();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#64748b';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy - r * 0.2, r * 0.64, 0, Math.PI * 2);
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.2, cy - r * 0.4, r * 0.26, r * 0.15, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /**
+     * =========================================================================
+     * BONUS MINI-GAME: QUICK SNAKE & LADDER (1-25)
+     * =========================================================================
+     */
+    const SNL_JUMPS = { 4: 14, 9: 19, 17: 7, 23: 12 };
+    let snlState = { user: 1, bot: 1, busy: false };
+
+    function openSnakeLadderModal() {
+      AudioEngine.click();
+      snlState = { user: 1, bot: 1, busy: false };
+      document.getElementById('modal-snl').classList.remove('hidden');
+      renderSnlBoard();
+    }
+
+    function closeSnlModal() {
+      AudioEngine.click();
+      document.getElementById('modal-snl').classList.add('hidden');
+    }
+
+    function renderSnlBoard() {
+      const grid = document.getElementById('snl-grid');
+      let cells = '';
+      for (let num = 25; num >= 1; num--) {
+        const jump = SNL_JUMPS[num];
+        const tag = jump ? (jump > num ? `🪜${jump}` : `🐍${jump}`) : '';
+        const hasUser = snlState.user === num;
+        const hasBot = snlState.bot === num;
+        cells += `
+          <div class="aspect-square rounded-lg ${num % 2 === 0 ? 'bg-blue-800/80' : 'bg-blue-900/90'} border border-blue-400/30 flex flex-col items-center justify-center relative text-[10px] font-extrabold">
+            <span class="opacity-75">${num}</span>
+            <span class="text-[9px]">${tag}</span>
+            <div class="flex gap-0.5 mt-0.5">
+              ${hasUser ? '<span class="w-2.5 h-2.5 rounded-full bg-sky-400 border border-white"></span>' : ''}
+              ${hasBot ? '<span class="w-2.5 h-2.5 rounded-full bg-red-500 border border-white"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = cells;
+      document.getElementById('snl-status').textContent = `You: Pos ${snlState.user} | Bot: Pos ${snlState.bot}`;
+    }
+
+    function rollSnlDice() {
+      if (snlState.busy) return;
+      snlState.busy = true;
+      AudioEngine.diceRoll();
+
+      const uRoll = Math.floor(Math.random() * 6) + 1;
+      if (snlState.user + uRoll <= 25) snlState.user += uRoll;
+      if (SNL_JUMPS[snlState.user]) snlState.user = SNL_JUMPS[snlState.user];
+      renderSnlBoard();
+
+      if (snlState.user === 25) {
+        AudioEngine.win();
+        appState.gems += 25;
+        document.getElementById('gem-count').textContent = appState.gems;
+        showToast('🎉 You won Snake & Ladder! +25 Gems!');
+        snlState.busy = false;
+        return;
+      }
+
+      setTimeout(() => {
+        const bRoll = Math.floor(Math.random() * 6) + 1;
+        if (snlState.bot + bRoll <= 25) snlState.bot += bRoll;
+        if (SNL_JUMPS[snlState.bot]) snlState.bot = SNL_JUMPS[snlState.bot];
+        renderSnlBoard();
+
+        if (snlState.bot === 25) {
+          showToast('Bot reached 25 first! Try again!');
+        }
+        snlState.busy = false;
+      }, 450);
+    }
+
+    /**
+     * =========================================================================
+     * VOICE ANNOUNCER, DRAMATIC BANNERS, CONFETTI & DAILY LUCKY SPIN WHEEL
+     * =========================================================================
+     */
+    function speakVoice(message) {
+      if (!AudioEngine.isEnabled()) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(message);
+        utter.rate = 1.08;
+        utter.pitch = 1.15;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function showDramaticBanner(text) {
+      const wrap = document.getElementById('dramatic-banner');
+      const label = document.getElementById('dramatic-banner-text');
+      label.textContent = text;
+      wrap.classList.remove('hidden');
+      clearTimeout(wrap._timer);
+      wrap._timer = setTimeout(() => wrap.classList.add('hidden'), 1750);
+    }
+
+    function triggerConfetti(count = 50) {
+      const cCanvas = document.getElementById('confetti-canvas');
+      const cCtx = cCanvas.getContext('2d');
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+
+      const colors = ['#facc15', '#ef4444', '#22c55e', '#38bdf8', '#f472b6', '#ffffff'];
+      const particles = Array.from({ length: count }, () => ({
+        x: cCanvas.width * (0.2 + Math.random() * 0.6),
+        y: cCanvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25
+      }));
+
+      let frames = 0;
+      function stepConfetti() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vRot;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          cCtx.restore();
+        });
+        frames++;
+        if (frames < 75) requestAnimationFrame(stepConfetti);
+        else cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      }
+      stepConfetti();
+    }
+
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    const DAILY_SPIN_KEY = 'royal_ludo_last_spin_date';
+
+    function hasDailySpinAvailable() {
+      const today = new Date().toDateString();
+      return localStorage.getItem(DAILY_SPIN_KEY) !== today;
+    }
+
+    function updateSpinModalUI() {
+      const btn = document.getElementById('spin-action-btn');
+      const note = document.getElementById('spin-daily-note');
+      if (hasDailySpinAvailable()) {
+        btn.textContent = 'SPIN NOW (1 FREE TODAY)';
+        note.textContent = '1 Free Daily Chance available today!';
+      } else {
+        btn.textContent = '🎬 WATCH AD FOR EXTRA SPIN';
+        note.textContent = 'Daily free chance used! Come back tomorrow or watch an ad.';
+      }
+    }
+
+    function openSpinWheelModal() {
+      AudioEngine.click();
+      updateSpinModalUI();
+      document.getElementById('modal-spin').classList.remove('hidden');
+    }
+
+    function closeSpinWheelModal() {
+      if (wheelSpinning) return;
+      AudioEngine.click();
+      document.getElementById('modal-spin').classList.add('hidden');
+    }
+
+    function watchRewardedAd(onRewardCallback) {
+      AudioEngine.click();
+
+      const grantReward = () => {
+        if (typeof onRewardCallback === 'function') {
+          onRewardCallback();
+        } else {
+          appState.gems += 50;
+          document.getElementById('gem-count').textContent = appState.gems;
+          AudioEngine.homeGoal();
+          showToast('🎁 Video Ad Reward: +50 Royal Gems!');
+        }
+      };
+
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+        const { AdMob } = window.Capacitor.Plugins;
+        const admobConfig = {
+          appId: 'ca-app-pub-4104237417681828~1326292907',
+          rewardedAdId: 'ca-app-pub-4104237417681828/6387047896',
+          secondaryAdUnitId: 'ca-app-pub-4104237417681828/1587990663'
+        };
+        AdMob.initialize({
+          appId: admobConfig.appId
+        }).then(() => AdMob.prepareRewardVideoAd({
+          adId: admobConfig.rewardedAdId,
+          isTesting: false
+        })).then(() => AdMob.showRewardVideoAd()).catch(() => AdMob.prepareRewardVideoAd({
+          adId: admobConfig.secondaryAdUnitId,
+          isTesting: false
+        }).then(() => AdMob.showRewardVideoAd())).then(() => grantReward()).catch(() => {
+          showToast('Ad not ready yet, please try again!');
+        });
+        return;
+      }
+
+      if (typeof adBreak === 'function') {
+        showToast('🎬 Loading Video Ad...');
+        let rewarded = false;
+        adBreak({
+          type: 'reward',
+          name: 'royal-ludo-reward',
+          beforeAd: () => {},
+          afterAd: () => {
+            if (!rewarded) showToast('Watch full video to earn reward!');
+          },
+          beforeReward: (showAdFn) => {
+            showAdFn();
+          },
+          adDismissed: () => {
+            rewarded = false;
+          },
+          adViewed: () => {
+            rewarded = true;
+            grantReward();
+          },
+          adBreakDone: (placementInfo) => {
+            if (placementInfo && placementInfo.breakStatus !== 'viewed' && !rewarded) {
+              setTimeout(grantReward, 1200);
+            }
+          }
+        });
+      } else {
+        showToast('🎬 Playing Video Ad...');
+        setTimeout(grantReward, 1800);
+      }
+    }
+
+    function spinLuckyWheel() {
+      if (wheelSpinning) return;
+
+      if (!hasDailySpinAvailable()) {
+        // Extra spins already use the rewarded-ad flow; avoid stacking an
+        // interstitial on top of that rewarded video.
+        watchRewardedAd(() => executeWheelRotation(false));
+        return;
+      }
+
+      triggerAdcashInterstitial('lucky-spin');
+      executeWheelRotation(true);
+    }
+
+    function executeWheelRotation(consumeDaily) {
+      wheelSpinning = true;
+      AudioEngine.diceRoll();
+
+      if (consumeDaily) {
+        localStorage.setItem(DAILY_SPIN_KEY, new Date().toDateString());
+      }
+
+      const rewards = [
+        { label: '+100 Royal Gems!', gems: 100 },
+        { label: '⚡ +2 Power Re-Rolls!', gems: 60 },
+        { label: '+50 Royal Gems!', gems: 50 },
+        { label: '🎉 JACKPOT +250 Gems!', gems: 250 },
+        { label: '⚡ +3 Power Re-Rolls!', gems: 80 },
+        { label: '+75 Royal Gems!', gems: 75 }
+      ];
+
+      const sliceIdx = Math.floor(Math.random() * rewards.length);
+      const targetDeg = 360 * 5 + (360 - sliceIdx * 60 - 30);
+      wheelAngle += targetDeg;
+
+      const svg = document.getElementById('spin-wheel-svg');
+      svg.style.transform = `rotate(${wheelAngle}deg)`;
+
+      setTimeout(() => {
+        wheelSpinning = false;
+        AudioEngine.win();
+        triggerConfetti(55);
+        const prize = rewards[sliceIdx];
+        appState.gems += prize.gems;
+        document.getElementById('gem-count').textContent = appState.gems;
+        showToast(`🎡 Won ${prize.label}`);
+        speakVoice(`Congratulations! You won ${prize.label}`);
+        updateSpinModalUI();
+      }, 2650);
+    }
+  </script>
+</body>
+</html>
